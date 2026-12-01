@@ -1,0 +1,37 @@
+{
+  "dataset_1": {
+    "tail": "<light or heavy>",
+    "mean": "<light only: sample mean, a number>",
+    "std": "<light only: sample std, a number>",
+    "alpha": "<heavy only: Pareto exponent, a number>",
+    "plot": "plots/dataset_1.png"
+  },
+  "dataset_2": {
+    "tail": "<light or heavy>",
+    "mean": "<light only: sample mean, a number>",
+    "std": "<light only: sample std, a number>",
+    "alpha": "<heavy only: Pareto exponent, a number>",
+    "plot": "plots/dataset_2.png"
+  },
+  "dataset_3": {
+    "tail": "<light or heavy>",
+    "mean": "<light only: sample mean, a number>",
+    "std": "<light only: sample std, a number>",
+    "alpha": "<heavy only: Pareto exponent, a number>",
+    "plot": "plots/dataset_3.png"
+  },
+  "dataset_4": {
+    "tail": "<light or heavy>",
+    "mean": "<light only: sample mean, a number>",
+    "std": "<light only: sample std, a number>",
+    "alpha": "<heavy only: Pareto exponent, a number>",
+    "plot": "plots/dataset_4.png"
+  },
+  "dataset_5": {
+    "tail": "<light or heavy>",
+    "mean": "<light only: sample mean, a number>",
+    "std": "<light only: sample std, a number>",
+    "alpha": "<heavy only: Pareto exponent, a number>",
+    "plot": "plots/dataset_5.png"
+  }
+}
