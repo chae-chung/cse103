@@ -48,24 +48,56 @@ def load_dataset(path: Path) -> np.ndarray:
     return np.loadtxt(path)
 
 # create emp ccdf
-def create_ccdf(x: np.ndarray) -> np.ndarray:
-    return x
+def create_ccdf(x: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    sorted_x = np.sort(x)
+    n = len(sorted_x)
+    f = (n - np.arange(1, n + 1)) / n
+    return sorted_x, f
+
 
 # find pareto alpha
 def get_alpha(x: np.ndarray) -> float:
     return 1
 
 # plot histogram & loglog
-def plot(name: str, x: np.ndarray) -> str:
-    fig, axs = plt.subplots()
-    # create histogram
-        # plot means
-        # plot +- 1 stddev lines
-    # create loglog
-        # create empirical CCDF tail F(X), F_X(t) = P(X>t) = 1 - P(X<t)
-        # if log log is linear, add best fit line
-        # else calculate tail only, add best fit line for tail
 
+def plot(name: str, x: np.ndarray, desc: dict) -> str:
+    # TODO: histogram and/or empirical CCDF on log-log axes
+    fig = plt.figure(figsize=(11, 4.5))
+    axs = fig.subplots(1, 2)
+    # create histogram
+    axs[0].hist(x, bins=60, density=True, color="blue", alpha=0.7)
+    # plot means
+    axs[0].axvline(desc["mean"], color="k", lw=2, label=f"mean = {desc['mean']:.3g}")
+    axs[0].set_title(f"{name}: histogram")
+    axs[0].set_xlabel("x");
+    axs[0].set_ylabel("density")
+    # plot +- 1 stddev lines
+    axs[0].axvline(desc["mean"] - desc["std"], color="gray", ls="--", label=f"mean ± std (std={desc['std']:.3g})")
+    axs[0].axvline(desc["mean"] + desc["std"], color="gray", ls="--")
+
+    axs[0].legend(fontsize=8)
+
+    # create empirical CCDF tail F(X), F_X(t) = P(X>t) = 1 - P(X<t)
+    sorted_x,f = create_ccdf(x)
+    mask = f > 0
+    # create loglog
+    axs[1].loglog(sorted_x[mask], f[mask], color="blue", markersize = 2, marker = 'o', linestyle = "none", label="empirical ccdf")
+    plt.grid(True, which="both")
+    axs[1].set_title(f"{name}: log-log CCDF")
+    axs[1].set_xlabel("x")
+    axs[1].set_ylabel("empirical CCDF F(X)")
+    # calculation coefficient of correlation
+    coef = abs(np.corrcoef(np.log(sorted_x[mask]), np.log(f[mask]))[0, 1])
+    # if log log is linear, add best fit line
+    if coef >= 0.99:
+        desc["alpha"] = get_alpha(x)
+
+    # else calculate tail only, add best fit line for tail
+    # else:
+
+
+    axs[1].legend(fontsize=8)
 
     PLOT_DIR.mkdir(parents=True, exist_ok=True)
     rel = f"plots/{name}.png"
@@ -80,8 +112,9 @@ def classify_tail(name: str, x: np.ndarray) -> int:
     return 0 # light
 
 # helper function, writes
-def format_to_result(name: str, x: np.ndarray, tail_class: int, plot_name: str) -> dict:
-    if tail_class == 1:
+def format_to_result(name: str, x: np.ndarray, desc: dict, plot_name: str) -> dict:
+    # TODO: decide light vs heavy
+    if desc["tail"] == 1:
         # heavy
         return {
             "tail" : "heavy",
@@ -92,8 +125,8 @@ def format_to_result(name: str, x: np.ndarray, tail_class: int, plot_name: str) 
     # light
     return {
         "tail" : "light",
-        "mean" : round(float(np.mean(x)), 4),
-        "std" : round(float(np.std(x)), 4),
+        "mean" : round(desc["mean"], 4),
+        "std" : round(desc["std"], 4),
         "plot" : plot_name
     }
 
@@ -106,13 +139,14 @@ def analyze_one(name: str, x: np.ndarray) -> dict:
     """
 
     print(f"=== {name} ===  n = {len(x)}")
-    # TODO: histogram and/or empirical CCDF on log-log axes
-    # TODO: save plot under plots/{name}.png
-    plot_name = plot(name, x)
+    desc = {
+        "mean" : np.mean(x),
+        "std" : np.std(x),
+        "tail" : classify_tail(name, x),
+    }
+    plot_name = plot(name, x, desc)
 
-    # TODO: decide light vs heavy
-    # TODO: report mean & std (light) or alpha (heavy)
-    return format_to_result(name, x, classify_tail(name, x), plot_name)
+    return format_to_result(name, x, desc, plot_name)
 
 
 def main() -> None:
