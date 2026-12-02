@@ -1,7 +1,7 @@
 # HW10 (Extra Credit) — Report
 
-**Name:**  
-**PID:**  
+**Name: Chaeryn Chung**  
+**PID: 200456262**  
 **Collaborators (if any; discussion only):**  
 
 ## Honor statement (required)
@@ -10,7 +10,7 @@ I wrote the analysis code and this report myself. I did **not** use an LLM
 (ChatGPT, Copilot, Claude, Gemini, etc.) to generate code, plots, or writeups
 for this assignment.
 
-Signature / typed name: ______________________ Date: __________
+Signature / typed name: Chaeryn Chung Date: 12/01/2026
 
 ---
 

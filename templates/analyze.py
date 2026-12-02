@@ -31,6 +31,10 @@ import json
 from pathlib import Path
 
 import numpy as np
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
 
 # Optional: import matplotlib.pyplot as plt
 
@@ -43,20 +47,72 @@ OUT_JSON = ROOT / "results.json"
 def load_dataset(path: Path) -> np.ndarray:
     return np.loadtxt(path)
 
+# create emp ccdf
+def create_ccdf(x: np.ndarray) -> np.ndarray:
+    return x
+
+# find pareto alpha
+def get_alpha(x: np.ndarray) -> float:
+    return 1
+
+# plot histogram & loglog
+def plot(name: str, x: np.ndarray) -> str:
+    fig, axs = plt.subplots()
+    # create histogram
+        # plot means
+        # plot +- 1 stddev lines
+    # create loglog
+        # create empirical CCDF tail F(X), F_X(t) = P(X>t) = 1 - P(X<t)
+        # if log log is linear, add best fit line
+        # else calculate tail only, add best fit line for tail
+
+
+    PLOT_DIR.mkdir(parents=True, exist_ok=True)
+    rel = f"plots/{name}.png"
+    fig.savefig(ROOT / rel, dpi=120)
+    plt.close(fig)
+    plt.close(fig)
+    return rel
+
+# classify tail as light or heavy, return 0 as light, 1 as heavy
+def classify_tail(name: str, x: np.ndarray) -> int:
+    return 1 # heavy
+    return 0 # light
+
+# helper function, writes
+def format_to_result(name: str, x: np.ndarray, tail_class: int, plot_name: str) -> dict:
+    if tail_class == 1:
+        # heavy
+        return {
+            "tail" : "heavy",
+            "alpha": round(get_alpha(x), 4),
+            "plot" : plot_name
+        }
+
+    # light
+    return {
+        "tail" : "light",
+        "mean" : round(float(np.mean(x)), 4),
+        "std" : round(float(np.std(x)), 4),
+        "plot" : plot_name
+    }
+
 
 def analyze_one(name: str, x: np.ndarray) -> dict:
     """TODO: classify, estimate parameters, save a figure, return a results entry.
-
     Return a dict like:
       light: {"tail": "light", "mean": ..., "std": ..., "plot": "plots/....png"}
       heavy: {"tail": "heavy", "alpha": ..., "plot": "plots/....png"}
     """
+
     print(f"=== {name} ===  n = {len(x)}")
     # TODO: histogram and/or empirical CCDF on log-log axes
+    # TODO: save plot under plots/{name}.png
+    plot_name = plot(name, x)
+
     # TODO: decide light vs heavy
     # TODO: report mean & std (light) or alpha (heavy)
-    # TODO: save plot under plots/{name}.png
-    raise NotImplementedError("Replace this stub with your analysis.")
+    return format_to_result(name, x, classify_tail(name, x), plot_name)
 
 
 def main() -> None:
