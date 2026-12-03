@@ -47,7 +47,8 @@ OUT_JSON = ROOT / "results.json"
 def load_dataset(path: Path) -> np.ndarray:
     return np.loadtxt(path)
 
-# create emp ccdf
+
+# create empirical ccdf
 def create_ccdf(x: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     sorted_x = np.sort(x)
     n = len(sorted_x)
@@ -55,34 +56,26 @@ def create_ccdf(x: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     return sorted_x, f
 
 
-# find pareto alpha
+# TODO: find pareto alpha
 def get_alpha(x: np.ndarray) -> float:
+    x_min = np.min(x)
+    a = len(x)/np.sum(np.log(x/x_min))
+    print(a)
     return 1
 
-# plot histogram & loglog
 
+# plot histogram & loglog
 def plot(name: str, x: np.ndarray, desc: dict) -> str:
     # TODO: histogram and/or empirical CCDF on log-log axes
     fig = plt.figure(figsize=(11, 4.5))
     axs = fig.subplots(1, 2)
-    # create histogram
-    axs[0].hist(x, bins=60, density=True, color="blue", alpha=0.7)
-    # plot means
-    axs[0].axvline(desc["mean"], color="k", lw=2, label=f"mean = {desc['mean']:.3g}")
-    axs[0].set_title(f"{name}: histogram")
-    axs[0].set_xlabel("x");
-    axs[0].set_ylabel("density")
-    # plot +- 1 stddev lines
-    axs[0].axvline(desc["mean"] - desc["std"], color="gray", ls="--", label=f"mean ± std (std={desc['std']:.3g})")
-    axs[0].axvline(desc["mean"] + desc["std"], color="gray", ls="--")
-
-    axs[0].legend(fontsize=8)
 
     # create empirical CCDF tail F(X), F_X(t) = P(X>t) = 1 - P(X<t)
-    sorted_x,f = create_ccdf(x)
+    sorted_x, f = create_ccdf(x)
     mask = f > 0
     # create loglog
-    axs[1].loglog(sorted_x[mask], f[mask], color="blue", markersize = 2, marker = 'o', linestyle = "none", label="empirical ccdf")
+    axs[1].loglog(sorted_x[mask], f[mask], color="red", markersize=2, marker='o', linestyle="none",
+                  label="empirical ccdf")
     plt.grid(True, which="both")
     axs[1].set_title(f"{name}: log-log CCDF")
     axs[1].set_xlabel("x")
@@ -91,25 +84,39 @@ def plot(name: str, x: np.ndarray, desc: dict) -> str:
     coef = abs(np.corrcoef(np.log(sorted_x[mask]), np.log(f[mask]))[0, 1])
     # if log log is linear, add best fit line
     if coef >= 0.99:
+        # heavy
+        desc["tail"] = 1
         desc["alpha"] = get_alpha(x)
-
-    # else calculate tail only, add best fit line for tail
-    # else:
-
+    # TODO: else calculate tail only, add best fit line for tail
+    else:
+        desc["tail"] = 0
 
     axs[1].legend(fontsize=8)
 
+    # create histogram
+    axs[0].hist(x, bins=60, density=True, color="blue", alpha=0.7)
+    # limit heavy tails to not include the heavy left skew
+    if desc["tail"] == 1:
+        axs[0].set_xlim(np.percentile(x, [1,99]))
+    # plot means
+    axs[0].axvline(desc["mean"], color="k", lw=2, label=f"mean = {desc["mean"]:.3g}")
+    axs[0].set_title(f"{name}: histogram")
+    axs[0].set_xlabel("x")
+    axs[0].set_ylabel("density")
+    # plot +- 1 stddev lines
+    axs[0].axvline(desc["mean"] - desc["std"], color="gray", ls="--", label=f"mean ± std (std={desc["std"]:.3g})")
+    axs[0].axvline(desc["mean"] + desc["std"], color="gray", ls="--")
+
+    axs[0].legend(fontsize=8)
+
     PLOT_DIR.mkdir(parents=True, exist_ok=True)
     rel = f"plots/{name}.png"
+    fig.tight_layout()
     fig.savefig(ROOT / rel, dpi=120)
     plt.close(fig)
     plt.close(fig)
     return rel
 
-# classify tail as light or heavy, return 0 as light, 1 as heavy
-def classify_tail(name: str, x: np.ndarray) -> int:
-    return 1 # heavy
-    return 0 # light
 
 # helper function, writes
 def format_to_result(name: str, x: np.ndarray, desc: dict, plot_name: str) -> dict:
@@ -117,17 +124,17 @@ def format_to_result(name: str, x: np.ndarray, desc: dict, plot_name: str) -> di
     if desc["tail"] == 1:
         # heavy
         return {
-            "tail" : "heavy",
-            "alpha": round(get_alpha(x), 4),
-            "plot" : plot_name
+            "tail": "heavy",
+            "alpha": round(desc["alpha"], 4),
+            "plot": plot_name
         }
 
     # light
     return {
-        "tail" : "light",
-        "mean" : round(desc["mean"], 4),
-        "std" : round(desc["std"], 4),
-        "plot" : plot_name
+        "tail": "light",
+        "mean": round(desc["mean"], 4),
+        "std": round(desc["std"], 4),
+        "plot": plot_name
     }
 
 
@@ -140,9 +147,9 @@ def analyze_one(name: str, x: np.ndarray) -> dict:
 
     print(f"=== {name} ===  n = {len(x)}")
     desc = {
-        "mean" : np.mean(x),
-        "std" : np.std(x),
-        "tail" : classify_tail(name, x),
+        "mean": np.mean(x),
+        "std": np.std(x),
+        "min": np.min(x)
     }
     plot_name = plot(name, x, desc)
 
