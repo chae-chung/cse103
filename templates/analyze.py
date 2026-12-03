@@ -30,6 +30,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+from scipy.stats import pareto
+
 import numpy as np
 import matplotlib
 
@@ -55,14 +57,11 @@ def create_ccdf(x: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     f = (n - np.arange(1, n + 1)) / n
     return sorted_x, f
 
-
-# TODO: find pareto alpha
-def get_alpha(x: np.ndarray) -> float:
-    x_min = np.min(x)
-    a = len(x)/np.sum(np.log(x/x_min))
-    print(a)
-    return 1
-
+# find pareto alpha with a = log(F)/-log(x)
+def get_alpha(x: np.ndarray, f:np.ndarray) -> float:
+    a, intercept = np.polyfit(np.log(x), np.log(f), 1)
+    a = float(-a)
+    return a
 
 # plot histogram & loglog
 def plot(name: str, x: np.ndarray, desc: dict) -> str:
@@ -76,7 +75,7 @@ def plot(name: str, x: np.ndarray, desc: dict) -> str:
     # create loglog
     axs[1].loglog(sorted_x[mask], f[mask], color="red", markersize=2, marker='o', linestyle="none",
                   label="empirical ccdf")
-    plt.grid(True, which="both")
+    axs[1].grid(True, which="both")
     axs[1].set_title(f"{name}: log-log CCDF")
     axs[1].set_xlabel("x")
     axs[1].set_ylabel("empirical CCDF F(X)")
@@ -86,7 +85,7 @@ def plot(name: str, x: np.ndarray, desc: dict) -> str:
     if coef >= 0.99:
         # heavy
         desc["tail"] = 1
-        desc["alpha"] = get_alpha(x)
+        desc["alpha"] = get_alpha(sorted_x[mask], f[mask])
     # TODO: else calculate tail only, add best fit line for tail
     else:
         desc["tail"] = 0
@@ -113,7 +112,6 @@ def plot(name: str, x: np.ndarray, desc: dict) -> str:
     rel = f"plots/{name}.png"
     fig.tight_layout()
     fig.savefig(ROOT / rel, dpi=120)
-    plt.close(fig)
     plt.close(fig)
     return rel
 

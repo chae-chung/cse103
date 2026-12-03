@@ -1,0 +1,30 @@
+{
+  "dataset_1": {
+    "tail": "heavy",
+    "alpha": 1.4889,
+    "plot": "plots/dataset_1.png"
+  },
+  "dataset_2": {
+    "tail": "heavy",
+    "alpha": 1.2224,
+    "plot": "plots/dataset_2.png"
+  },
+  "dataset_3": {
+    "tail": "light",
+    "mean": 5.0083,
+    "std": 1.4908,
+    "plot": "plots/dataset_3.png"
+  },
+  "dataset_4": {
+    "tail": "light",
+    "mean": 4.9756,
+    "std": 2.8685,
+    "plot": "plots/dataset_4.png"
+  },
+  "dataset_5": {
+    "tail": "light",
+    "mean": 2.0078,
+    "std": 2.0286,
+    "plot": "plots/dataset_5.png"
+  }
+}
