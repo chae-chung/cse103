@@ -103,7 +103,6 @@ def plot(name: str, x: np.ndarray, desc: dict) -> str:
     # plot +- 1 stddev lines
     axs[0].axvline(desc["mean"] - desc["std"], color="gray", ls="--", label=f"mean ± std (std={desc["std"]:.3g})")
     axs[0].axvline(desc["mean"] + desc["std"], color="gray", ls="--")
-
     axs[0].legend(fontsize=8)
 
     PLOT_DIR.mkdir(parents=True, exist_ok=True)

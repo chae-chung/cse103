@@ -18,8 +18,8 @@ Signature / typed name: Chaeryn Chung Date: 12/01/2026
 
 | Dataset | Light / Heavy | Parameters reported | Plot type |
 |---------|---------------|---------------------|-----------|
-| dataset_1 | Heavy| alpha| histogram / log-log CCDF |
-| dataset_2 | Heavy| alpha| histogram / log-log CCDF|
+| dataset_1 | Heavy| alpha = 1.49| histogram / log-log CCDF |
+| dataset_2 | Heavy| alpha = 1.22| histogram / log-log CCDF|
 | dataset_3 | Light| mean = 5.01, std = 1.49 | histogram / log-log CCDF|
 | dataset_4 | Light| mean = 4.98, std = 2.87| histogram / log-log CCDF|
 | dataset_5 | Light| mean = 2.01, std = 2.03| histogram / log-log CCDF|
@@ -29,14 +29,14 @@ Signature / typed name: Chaeryn Chung Date: 12/01/2026
 ## dataset_1
 
 - **Classification:** Pareto Distribution
-- **Parameters:** alpha = 
+- **Parameters:** alpha = 1.49
 - **Brief justification (1–2 sentences):** The R^2 coefficient of linearity for the loglog graph was 0.9995 making the points very close to a straight line which is indicative of a pareto distribution. Also, the histogram shows an incredibly high std(13.8) compared to mean(3.08) which is indicative of a heavy right tail that pareto distributions have along with the histogram with the 1% high left-most values taken out being uniform.
 - **Figure:** ![dataset_1](../plots/dataset_1.png)
 
 ## dataset_2
 
 - **Classification:** Pareto Distribution
-- **Parameters:** alpha =
+- **Parameters:** alpha = 1.22
 - **Brief justification:** The R^2 coefficient of linearity for the loglog graph was 0.99979 making the points very close to an exact line which is indicative of a pareto distribution. Also, the histogram shows an incredibly high std(36.3) compared to mean(4.69) which is indicative of a heavy right tail that pareto distributions have along with the histogram with the 1% high left-most values taken out being uniform.
 - **Figure:** ![dataset_2](../plots/dataset_2.png)
  
@@ -66,3 +66,4 @@ Signature / typed name: Chaeryn Chung Date: 12/01/2026
 ## Notes on method (optional)
 
 Describe briefly how you estimated \(\alpha\) (tail window used, etc.).
+alpha was estimated with 10.4 definition F_X(x) = = x^{-a}, as I already calculated F_X. So I just needed to apply the log to find a = log(F)/-log(x).The mask only masks out the  the tail window just defaults to the lowest value of the set.
